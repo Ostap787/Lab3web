@@ -1,0 +1,11 @@
+@model Lab1Web.Models.Tour
+
+<h2>Видалити тур</h2>
+
+<h4>Ви впевнені, що хочете видалити тур "@Model.Name"?</h4>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+</form>

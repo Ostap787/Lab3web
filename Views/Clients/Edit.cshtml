@@ -1,0 +1,24 @@
+@model Lab1Web.Models.Tour
+
+<h2>Редагувати тур</h2>
+
+<form asp-action="Edit">
+    <div class="form-group">
+        <label>Назва</label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Країна</label>
+        <input asp-for="Country" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Ціна</label>
+        <input asp-for="Price" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Тривалість (днів)</label>
+        <input asp-for="DurationDays" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-success">Зберегти</button>
+    <a asp-action="Index" class="btn btn-secondary">Назад</a>
+</form>

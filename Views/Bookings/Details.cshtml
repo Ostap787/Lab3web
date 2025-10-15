@@ -1,0 +1,18 @@
+@model Lab1Web.Models.Booking
+
+@{
+    ViewData["Title"] = "Деталі бронювання";
+}
+
+<h1>Деталі бронювання</h1>
+
+<div>
+    <p><strong>Клієнт:</strong> @Model.Client.FirstName @Model.Client.LastName</p>
+    <p><strong>Тур:</strong> @Model.Tour.Name</p>
+    <p><strong>Дата бронювання:</strong> @Model.BookingDate</p>
+    <p><strong>Місць:</strong> @Model.Seats</p>
+    <p><strong>Статус:</strong> @Model.Status</p>
+</div>
+
+<a asp-action="Edit" asp-route-id="@Model.Id">Редагувати</a> |
+<a asp-action="Index">Назад</a>

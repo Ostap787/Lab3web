@@ -1,0 +1,34 @@
+@model Lab1Web.Models.Booking
+
+@{
+    ViewData["Title"] = "Редагувати бронювання";
+}
+
+<h1>Редагувати бронювання</h1>
+
+<form asp-action="Edit">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group">
+        <label>Клієнт</label>
+        <select asp-for="ClientId" asp-items="ViewBag.ClientId" class="form-control"></select>
+    </div>
+    <div class="form-group">
+        <label>Тур</label>
+        <select asp-for="TourId" asp-items="ViewBag.TourId" class="form-control"></select>
+    </div>
+    <div class="form-group">
+        <label>Дата бронювання</label>
+        <input asp-for="BookingDate" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Місць</label>
+        <input asp-for="Seats" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Статус</label>
+        <input asp-for="Status" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+</form>
+
+<a asp-action="Index">Назад</a>

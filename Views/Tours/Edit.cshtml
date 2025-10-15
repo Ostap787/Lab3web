@@ -1,0 +1,42 @@
+@model Lab1Web.Models.Tour
+
+@{
+    ViewData["Title"] = "Редагування туру";
+}
+
+<h1>Редагування туру</h1>
+
+<form asp-action="Edit">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group">
+        <label>Назва</label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Країна</label>
+        <input asp-for="Country" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Місто</label>
+        <input asp-for="City" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Ціна</label>
+        <input asp-for="Price" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Тривалість (днів)</label>
+        <input asp-for="DurationDays" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Місць</label>
+        <input asp-for="AvailableSeats" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Опис</label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+</form>
+
+<a asp-action="Index">Назад до списку</a>

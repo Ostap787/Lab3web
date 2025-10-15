@@ -1,0 +1,41 @@
+@model IEnumerable<Lab1Web.Models.Booking>
+
+@{
+    ViewData["Title"] = "Бронювання";
+}
+
+<h1>Бронювання</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Нове бронювання</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Клієнт</th>
+            <th>Тур</th>
+            <th>Дата</th>
+            <th>Місць</th>
+            <th>Статус</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model)
+{
+        <tr>
+            <td>@item.Client.FirstName @item.Client.LastName</td>
+            <td>@item.Tour.Name</td>
+            <td>@item.BookingDate.ToShortDateString()</td>
+            <td>@item.Seats</td>
+            <td>@item.Status</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Редагувати</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Деталі</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Видалити</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

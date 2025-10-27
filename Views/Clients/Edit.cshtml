@@ -1,24 +1,52 @@
-@model Lab1Web.Models.Tour
+@model Lab1Web.Models.Client
 
-<h2>Редагувати тур</h2>
+@{
+    ViewData["Title"] = "Редагувати клієнта";
+}
 
-<form asp-action="Edit">
-    <div class="form-group">
-        <label>Назва</label>
-        <input asp-for="Name" class="form-control" />
+<h2>@ViewData["Title"]</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info">@TempData["Message"]</div>
+}
+
+<form method="post" asp-action="SaveEditDraft">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
     </div>
-    <div class="form-group">
-        <label>Країна</label>
-        <input asp-for="Country" class="form-control" />
+    <div class="mb-3">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
     </div>
-    <div class="form-group">
-        <label>Ціна</label>
-        <input asp-for="Price" class="form-control" />
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
     </div>
-    <div class="form-group">
-        <label>Тривалість (днів)</label>
-        <input asp-for="DurationDays" class="form-control" />
+    <div class="mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-success">Зберегти</button>
-    <a asp-action="Index" class="btn btn-secondary">Назад</a>
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="DateOfBirth" class="form-label"></label>
+        <input asp-for="DateOfBirth" type="date" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-secondary">Зберегти у сесії</button>
+    <button type="submit" formaction="@Url.Action("CommitEdit","Clients", new { id = Model.Id })" class="btn btn-primary">Підтвердити і зберегти у БД</button>
+    <a asp-action="CancelEdit" class="btn btn-warning">Скасувати</a>
 </form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

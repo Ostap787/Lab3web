@@ -17,7 +17,7 @@
 
         <dt class="col-sm-2">Date of birth</dt>
         <dd class="col-sm-10">
-            @(Model.DateOfBirth?.ToShortDateString() ?? "—")
+            @Model.DateOfBirth?.ToShortDateString()
         </dd>
     </dl>
 </div>

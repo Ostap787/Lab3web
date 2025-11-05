@@ -1,32 +1,41 @@
+// Data/DbInitializer.cs
 using Lab1Web.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace Lab1Web.Data
 {
     public static class DbInitializer
     {
-        public static void Initialize(ApplicationDbContext context)
+        public static async Task InitializeAsync(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
         {
-            context.Database.EnsureCreated();
+            // Ролі
+            string[] roles = new[] { "Admin", "User" };
 
-            // Перевірка, чи є записи
-            if (context.Clients.Any())
-                return;
-
-            var clients = new Client[]
+            foreach (var role in roles)
             {
-                new Client { FirstName = "Ostap", LastName = "Ivanets", Email = "ostap@example.com", Phone = "+380123456789", DateOfBirth = new DateTime(2000,1,1) },
-                new Client { FirstName = "Anna", LastName = "Petrenko", Email = "anna@example.com", Phone = "+380987654321", DateOfBirth = new DateTime(1995,5,5) }
-            };
-            context.Clients.AddRange(clients);
+                if (!await roleManager.RoleExistsAsync(role))
+                {
+                    await roleManager.CreateAsync(new IdentityRole(role));
+                }
+            }
 
-            var tours = new Tour[]
+            // Створити адміністратора, якщо його немає
+            var adminEmail = "admin@lab.local";
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+            if (adminUser == null)
             {
-                new Tour { Name="Paris Trip", Country="France", City="Paris", DurationDays=7, Price=1200, Description="Exciting trip to Paris" },
-                new Tour { Name="Rome Adventure", Country="Italy", City="Rome", DurationDays=5, Price=900, Description="Historic Rome tour" }
-            };
-            context.Tours.AddRange(tours);
-
-            context.SaveChanges();
+                adminUser = new ApplicationUser
+                {
+                    UserName = adminEmail,
+                    Email = adminEmail,
+                    EmailConfirmed = true
+                };
+                var result = await userManager.CreateAsync(adminUser, "Admin123!");
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
+                }
+            }
         }
     }
 }

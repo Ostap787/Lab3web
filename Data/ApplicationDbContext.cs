@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Lab1Web.Models;
 
-namespace Lab1Web.Models
+namespace Lab1Web.Data
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
@@ -12,20 +14,5 @@ namespace Lab1Web.Models
         public DbSet<Client> Clients { get; set; }
         public DbSet<Tour> Tours { get; set; }
         public DbSet<Booking> Bookings { get; set; }
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
-
-            modelBuilder.Entity<Booking>()
-                .HasOne(b => b.Client)
-                .WithMany(c => c.Bookings)
-                .HasForeignKey(b => b.ClientId);
-
-            modelBuilder.Entity<Booking>()
-                .HasOne(b => b.Tour)
-                .WithMany(t => t.Bookings)
-                .HasForeignKey(b => b.TourId);
-        }
     }
 }

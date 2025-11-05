@@ -1,0 +1,37 @@
+@model List<(Lab1Web.Models.ApplicationUser User, IList<string> Roles)>
+
+@{
+    ViewData["Title"] = "Admin Panel";
+}
+
+<h1>Admin Panel</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.User.Email</td>
+                <td>@string.Join(", ", item.Roles)</td>
+                <td>
+                    <form asp-action="AddToAdmin" method="post" style="display:inline">
+                        <input type="hidden" name="id" value="@item.User.Id" />
+                        <button type="submit" class="btn btn-success btn-sm">Add Admin</button>
+                    </form>
+
+                    <form asp-action="RemoveFromAdmin" method="post" style="display:inline">
+                        <input type="hidden" name="id" value="@item.User.Id" />
+                        <button type="submit" class="btn btn-danger btn-sm">Remove Admin</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

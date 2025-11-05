@@ -1,111 +1,126 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Lab1Web.Helpers;
+using Lab1Web.Data;
 using Lab1Web.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Lab1Web.Controllers
 {
+    // 🔒 Контролер доступний лише авторизованим користувачам
+    [Authorize]
     public class ClientsController : Controller
     {
         private readonly ApplicationDbContext _context;
-        public ClientsController(ApplicationDbContext context) => _context = context;
 
-        public async Task<IActionResult> Index() => View(await _context.Clients.ToListAsync());
-
-        public IActionResult Create()
+        public ClientsController(ApplicationDbContext context)
         {
-            var draft = HttpContext.Session.GetObject<Client>(SessionKeys.ClientCreateDraft);
-            return View(draft ?? new Client());
+            _context = context;
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult SaveDraft(Client client)
+        // 👁 Перегляд списку клієнтів дозволений усім
+        [AllowAnonymous]
+        public async Task<IActionResult> Index()
         {
-            // Зберігаємо чернетку в сесії
-            HttpContext.Session.SetObject(SessionKeys.ClientCreateDraft, client);
-            TempData["Message"] = "Чернетка збережена в сесії.";
-            return RedirectToAction(nameof(Create));
+            var clients = await _context.Clients.ToListAsync();
+            return View(clients);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CommitCreate(Client client)
-        {
-            // commit в базу лише після натискання "Commit"
-            if (!ModelState.IsValid) return View("Create", client);
-
-            _context.Add(client);
-            await _context.SaveChangesAsync();
-
-            HttpContext.Session.RemoveKey(SessionKeys.ClientCreateDraft);
-            TempData["Message"] = "Клієнта збережено у базі.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null) return NotFound();
-            var client = await _context.Clients.FindAsync(id);
-            if (client == null) return NotFound();
-
-            // Положити у сесію для редагування
-            HttpContext.Session.SetObject(SessionKeys.ClientEdit, client);
-            return View(client);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult SaveEditDraft(Client client)
-        {
-            HttpContext.Session.SetObject(SessionKeys.ClientEdit, client);
-            TempData["Message"] = "Проміжні зміни збережено у сесії.";
-            return RedirectToAction("Edit", new { id = client.Id });
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CommitEdit(int id)
-        {
-            var sessionClient = HttpContext.Session.GetObject<Client>(SessionKeys.ClientEdit);
-            if (sessionClient == null) return BadRequest("Немає змін у сесії.");
-
-            if (id != sessionClient.Id) return BadRequest("Id mismatch.");
-
-            if (!TryValidateModel(sessionClient)) return View("Edit", sessionClient);
-
-            _context.Update(sessionClient);
-            await _context.SaveChangesAsync();
-
-            HttpContext.Session.RemoveKey(SessionKeys.ClientEdit);
-            TempData["Message"] = "Зміни збережено у базі.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        public IActionResult CancelEdit()
-        {
-            HttpContext.Session.RemoveKey(SessionKeys.ClientEdit);
-            TempData["Message"] = "Редагування скасовано.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        // Details/Delete (звичайні)
+        // 👁 Перегляд деталей клієнта дозволений усім
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null) return NotFound();
-            var client = await _context.Clients.FindAsync(id);
-            if (client == null) return NotFound();
+            if (id == null)
+                return NotFound();
+
+            var client = await _context.Clients
+                .Include(c => c.Bookings)
+                .ThenInclude(b => b.Tour)
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (client == null)
+                return NotFound();
+
             return View(client);
         }
 
+        // 🧑‍💼 Доступ лише авторизованим
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        // 🧑‍💼 POST: Clients/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("Id,FirstName,LastName,Email,Phone,DateOfBirth")] Client client)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Add(client);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            return View(client);
+        }
+
+        // 🧑‍💼 GET: Clients/Edit/5
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null)
+                return NotFound();
+
+            var client = await _context.Clients.FindAsync(id);
+            if (client == null)
+                return NotFound();
+
+            return View(client);
+        }
+
+        // 🧑‍💼 POST: Clients/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("Id,FirstName,LastName,Email,Phone,DateOfBirth")] Client client)
+        {
+            if (id != client.Id)
+                return NotFound();
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.Update(client);
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!ClientExists(client.Id))
+                        return NotFound();
+                    else
+                        throw;
+                }
+                return RedirectToAction(nameof(Index));
+            }
+            return View(client);
+        }
+
+        // 🧑‍💼 GET: Clients/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null) return NotFound();
-            var client = await _context.Clients.FindAsync(id);
-            if (client == null) return NotFound();
+            if (id == null)
+                return NotFound();
+
+            var client = await _context.Clients
+                .FirstOrDefaultAsync(m => m.Id == id);
+            if (client == null)
+                return NotFound();
+
             return View(client);
         }
 
+        // 🧑‍💼 POST: Clients/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -117,6 +132,11 @@ namespace Lab1Web.Controllers
                 await _context.SaveChangesAsync();
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        private bool ClientExists(int id)
+        {
+            return _context.Clients.Any(e => e.Id == id);
         }
     }
 }

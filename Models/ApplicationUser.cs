@@ -4,6 +4,6 @@ namespace Lab1Web.Models
 {
     public class ApplicationUser : IdentityUser
     {
-        // Можеш додати додаткові поля, якщо треба (наприклад, Name)
+        // Можеш додавати свої поля, якщо треба
     }
 }

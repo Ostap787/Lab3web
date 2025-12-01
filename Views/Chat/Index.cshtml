@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Chat";
+}
+
+<h2>SignalR Chat</h2>
+
+<div id="messages" style="border:1px solid black; height:300px; overflow:auto; padding:10px;">
+</div>
+
+<br>
+
+<input id="message" placeholder="Message" />
+<button id="send">Send</button>
+
+<hr />
+
+<h4>Private message:</h4>
+<input id="privateId" placeholder="ConnectionId" />
+<input id="privateMsg" placeholder="Message" />
+<button id="sendPrivate">Send Private</button>
+
+<hr />
+
+<h4>Send File:</h4>
+<input id="file" type="file" />
+<button id="sendFile">Upload File</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script src="~/js/chat.js"></script>

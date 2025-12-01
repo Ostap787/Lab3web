@@ -11,8 +11,12 @@ namespace Lab1Web.Data
         {
         }
 
+        // ===== ТАБЛИЦІ ТВОГО ДОДАТКУ =====
         public DbSet<Client> Clients { get; set; }
         public DbSet<Tour> Tours { get; set; }
         public DbSet<Booking> Bookings { get; set; }
+
+        // Якщо використовуєш чат:
+        public DbSet<ChatMessage> Messages { get; set; }
     }
 }
